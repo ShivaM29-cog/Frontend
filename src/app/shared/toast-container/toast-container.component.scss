@@ -1,0 +1,16 @@
+:host {
+  pointer-events: none;
+}
+
+.toast-container {
+  z-index: 1080;
+}
+
+.toast {
+  pointer-events: auto;
+  min-width: min(22rem, calc(100vw - 2rem));
+}
+
+.toast + .toast {
+  margin-top: 0.75rem;
+}

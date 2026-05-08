@@ -1,0 +1,22 @@
+.profile-line,
+.record-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid #eef2f7;
+  padding: 0.75rem 0;
+}
+
+.profile-line span {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.summary-tile {
+  background: #fff;
+  border: 1px solid #eef2f7;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 0.125rem 0.5rem rgba(15, 23, 42, 0.04);
+}

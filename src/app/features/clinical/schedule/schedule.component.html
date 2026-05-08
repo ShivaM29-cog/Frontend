@@ -1,0 +1,127 @@
+<div class="pb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+    <div>
+      <h4 class="fw-bold text-dark mb-1">My Schedule</h4>
+      <p class="text-muted mb-0 small">Create appointment availability for your patients.</p>
+    </div>
+  </div>
+
+  <div
+    *ngIf="error()"
+    class="alert alert-danger border-0 rounded-3 d-flex align-items-center gap-2 mb-3"
+  >
+    <lucide-icon name="alert-triangle" style="width: 20px; height: 20px"></lucide-icon>
+    {{ error() }}
+  </div>
+
+  <div *ngIf="success()" class="alert alert-success border-0 rounded-3 mb-3 fw-medium">
+    {{ success() }}
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="schedule-metric">
+        <div class="text-muted small">Total Slots</div>
+        <div class="fs-4 fw-bold text-dark">{{ schedules().length }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="schedule-metric">
+        <div class="text-muted small">Available</div>
+        <div class="fs-4 fw-bold text-success">{{ availableCount() }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="schedule-metric">
+        <div class="text-muted small">Booked</div>
+        <div class="fs-4 fw-bold text-primary">{{ bookedCount() }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+      <form [formGroup]="scheduleForm" (ngSubmit)="createSchedule()">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <label class="form-label fw-semibold text-dark small">Available Date</label>
+            <input
+              type="date"
+              formControlName="date"
+              class="form-control border-light bg-light py-2 rounded-3"
+              [class.is-invalid]="
+                scheduleForm.get('date')?.invalid && scheduleForm.get('date')?.touched
+              "
+            />
+            <div class="invalid-feedback">Choose a schedule date.</div>
+          </div>
+
+          <div class="col-lg-8">
+            <label class="form-label fw-semibold text-dark small">Hourly Slots</label>
+            <div class="slot-grid">
+              <button
+                *ngFor="let hour of hours"
+                type="button"
+                class="btn slot-button"
+                [class.btn-primary]="isSelected(hour)"
+                [class.btn-light]="!isSelected(hour)"
+                [class.border]="!isSelected(hour)"
+                (click)="toggleHour(hour)"
+              >
+                {{ hour }}:00 - {{ hour + 1 }}:00
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+          <button
+            type="submit"
+            class="btn btn-primary rounded-3 px-4 d-flex align-items-center gap-2"
+            [disabled]="!canSubmit()"
+          >
+            <span *ngIf="loading()" class="spinner-border spinner-border-sm"></span>
+            Create Schedule
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-3 mt-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Schedule Dashboard</h6>
+        <button class="btn btn-sm btn-light border rounded-3" (click)="loadSchedules()">
+          <lucide-icon name="refresh-cw" style="width: 14px; height: 14px"></lucide-icon>
+        </button>
+      </div>
+
+      <div *ngIf="scheduleLoading()" class="text-center py-4">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+      </div>
+
+      <div *ngIf="!scheduleLoading() && schedules().length > 0" class="schedule-list">
+        <div *ngFor="let schedule of schedules()" class="schedule-row">
+          <div>
+            <div class="fw-semibold text-dark">{{ schedule.availableDate }}</div>
+            <div class="text-muted small">{{ schedule.timeRange }}</div>
+          </div>
+          <span
+            class="badge rounded-pill px-3 py-2"
+            [class.bg-success-subtle]="schedule.status === 'AVAILABLE'"
+            [class.text-success]="schedule.status === 'AVAILABLE'"
+            [class.bg-primary-subtle]="schedule.status === 'BOOKED'"
+            [class.text-primary]="schedule.status === 'BOOKED'"
+          >
+            {{ schedule.status }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="!scheduleLoading() && schedules().length === 0" class="text-center py-4 text-muted">
+        No schedule slots created yet.
+      </div>
+    </div>
+  </div>
+</div>

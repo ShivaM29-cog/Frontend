@@ -1,0 +1,98 @@
+/* Exact match to Tailwind bg-slate-50 */
+.login-wrapper {
+  min-height: 100vh;
+  background-color: #f8fafc; 
+}
+
+/* Card overrides */
+.login-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Standard Input Styling */
+.custom-input {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  transition: all 0.2s;
+
+  &::placeholder {
+    color: #94a3b8; 
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #e0e7ff, 0 0 0 1px #2A5C82; 
+    border-color: #2A5C82;
+  }
+}
+
+/* Red Validation State Styling */
+.is-invalid-input {
+  border-color: #fca5a5 !important; 
+  color: #7f1d1d !important; 
+  
+  &::placeholder {
+    color: #fca5a5 !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px #fee2e2, 0 0 0 1px #ef4444 !important;
+    border-color: #ef4444 !important;
+  }
+}
+
+/* Top Pink Error Alert */
+.custom-error-alert {
+  background-color: #fef2f2; 
+  color: #dc2626; 
+  border: 1px solid #fecaca; 
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Helper Utilities */
+.icon-muted {
+  color: #94a3b8; 
+  width: 20px;
+  height: 20px;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Checkbox and Button Theme */
+.btn-trustblue {
+  background-color: #2A5C82;
+  border-color: #2A5C82;
+  color: white;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: #224A68;
+    border-color: #224A68;
+    color: white;
+  }
+}
+
+.form-check-input:checked {
+  background-color: #2A5C82;
+  border-color: #2A5C82;
+}
+/* Add this to the bottom of your existing SCSS file */
+.whitespace-nowrap {
+  white-space: nowrap;
+}

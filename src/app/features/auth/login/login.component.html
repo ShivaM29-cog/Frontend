@@ -1,0 +1,145 @@
+<div class="login-wrapper d-flex flex-column justify-content-center py-5 px-3">
+  <!-- Header Section -->
+  <div class="text-center mb-4 pb-2">
+    <div
+      class="d-inline-flex align-items-center justify-content-center rounded-3 shadow-sm mb-3"
+      style="width: 56px; height: 56px; background-color: #2a5c82"
+    >
+      <lucide-icon name="shield" class="text-white" style="width: 32px; height: 32px"></lucide-icon>
+    </div>
+    <h2 class="fw-bold text-dark mb-1 fs-3">HealthCareGov</h2>
+    <p class="text-muted">Secure Identity &amp; Access Management</p>
+  </div>
+
+  <!-- Login Card -->
+  <div class="mx-auto w-100" style="max-width: 460px">
+    <div class="login-card p-4 p-sm-5">
+      <form [formGroup]="loginForm" (ngSubmit)="handleLogin()" class="d-flex flex-column gap-3">
+        <!-- Backend error alert -->
+        <div *ngIf="backendError" class="custom-error-alert mb-2">
+          {{ backendError }}
+        </div>
+
+        <!-- General top-level warning -->
+        <div
+          *ngIf="submitted && loginForm.invalid && !backendError"
+          class="custom-error-alert mb-2"
+        >
+          Please fix the errors below to continue.
+        </div>
+
+        <!-- Email Input -->
+        <div>
+          <label for="email" class="form-label fw-semibold text-dark mb-2">Email address</label>
+          <div class="position-relative shadow-sm rounded-3">
+            <div
+              class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center"
+            >
+              <lucide-icon name="mail" class="icon-muted"></lucide-icon>
+            </div>
+
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              class="form-control custom-input ps-5 py-3 fs-6"
+              [ngClass]="{ 'is-invalid-input': submitted && loginForm.get('email')?.invalid }"
+              placeholder="admin@healthcare.gov"
+            />
+
+            <div
+              *ngIf="submitted && loginForm.get('email')?.invalid"
+              class="position-absolute top-50 end-0 translate-middle-y pe-3 d-flex align-items-center"
+            >
+              <lucide-icon
+                name="alert-circle"
+                class="text-danger"
+                style="width: 18px; height: 18px"
+              ></lucide-icon>
+            </div>
+          </div>
+          <!-- Specific Errors -->
+          <div *ngIf="hasError('email', 'required')" class="text-danger small mt-1 ms-1 fw-medium">
+            Email Address is required.
+          </div>
+          <div *ngIf="hasError('email', 'email')" class="text-danger small mt-1 ms-1 fw-medium">
+            Please enter a valid email format.
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="mt-2">
+          <label for="password" class="form-label fw-semibold text-dark mb-2">Password</label>
+          <div class="position-relative shadow-sm rounded-3">
+            <div
+              class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center"
+            >
+              <lucide-icon name="lock" class="icon-muted"></lucide-icon>
+            </div>
+
+            <input
+              type="password"
+              id="password"
+              formControlName="password"
+              class="form-control custom-input ps-5 py-3 fs-6"
+              [ngClass]="{ 'is-invalid-input': submitted && loginForm.get('password')?.invalid }"
+              placeholder="••••••••"
+            />
+
+            <div
+              *ngIf="submitted && loginForm.get('password')?.invalid"
+              class="position-absolute top-50 end-0 translate-middle-y pe-3 d-flex align-items-center"
+            >
+              <lucide-icon
+                name="alert-circle"
+                class="text-danger"
+                style="width: 18px; height: 18px"
+              ></lucide-icon>
+            </div>
+          </div>
+          <!-- Specific Error -->
+          <div
+            *ngIf="hasError('password', 'required')"
+            class="text-danger small mt-1 ms-1 fw-medium"
+          >
+            Password is required.
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          class="btn btn-trustblue w-100 py-3 fs-6 fw-semibold rounded-3 mt-4 shadow-sm d-flex align-items-center justify-content-center gap-2"
+          [disabled]="loading"
+        >
+          <span
+            *ngIf="loading"
+            class="spinner-border spinner-border-sm"
+            role="status"
+            aria-hidden="true"
+          ></span>
+          {{ loading ? 'Signing In...' : 'Sign In' }}
+        </button>
+      </form>
+
+      <!-- PERFECTLY CENTERED DIVIDER -->
+      <div class="position-relative text-center mt-5 mb-4">
+        <hr class="text-secondary opacity-25 m-0" />
+        <span
+          class="position-absolute top-50 start-50 translate-middle bg-white px-3 small text-muted fw-medium whitespace-nowrap"
+        >
+          New to HealthCareGov?
+        </span>
+      </div>
+
+      <!-- Register Button -->
+      <button
+        routerLink="/register"
+        type="button"
+        class="btn btn-outline-secondary bg-white w-100 py-3 fs-6 fw-medium rounded-3 shadow-sm text-slate-700 hover-bg-slate-50 border-slate-300"
+      >
+        Patient Registration
+      </button>
+    </div>
+  </div>
+</div>

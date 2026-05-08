@@ -1,0 +1,172 @@
+<div class="login-wrapper d-flex flex-column justify-content-center py-5 px-3">
+  
+  <div class="mx-auto w-100 mb-3 text-start" style="max-width: 720px;">
+    <a routerLink="/login" class="text-decoration-none text-muted d-inline-flex align-items-center small fw-medium hover-text-primary" style="line-height: 1;">
+      <lucide-icon name="chevron-left" style="width: 18px; height: 18px; margin-top: -1px;" class="me-2"></lucide-icon>
+      <span>Back to Login</span>
+    </a>
+  </div>
+
+  <div class="mx-auto w-100" style="max-width: 720px;">
+    <div class="login-card p-4 p-sm-5">
+      
+      <div class="mb-4 pb-2 border-bottom">
+        <h3 class="fw-bold text-dark mb-1">Create Patient Account</h3>
+        <p class="text-muted mb-0">Enter your details to register for the portal.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="handleRegister()" class="d-flex flex-column gap-3">
+        
+        <!-- Backend error alert -->
+        <div *ngIf="backendError" class="custom-error-alert mb-2">
+          {{ backendError }}
+        </div>
+
+        <!-- Success alert -->
+        <div *ngIf="successMessage" class="alert alert-success border-0 rounded-3 mb-2 text-center fw-medium" style="background-color: #dcfce7; color: #15803d;">
+          {{ successMessage }}
+        </div>
+
+        <!-- General top-level warning -->
+        <div *ngIf="submitted && registerForm.invalid && !backendError && !successMessage" class="custom-error-alert mb-2">
+          Please fix the errors below to continue.
+        </div>
+
+        <!-- Row 1: Name & Email -->
+        <div class="row g-3 mt-0">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Full Name</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="user" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="text" formControlName="fullName" class="form-control custom-input ps-5 py-3 fs-6" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.get('fullName')?.invalid}" placeholder="John Doe">
+            </div>
+            <div *ngIf="hasError('fullName', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Full Name is required.</div>
+          </div>
+          
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Email Address</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="mail" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="email" formControlName="email" class="form-control custom-input ps-5 py-3 fs-6" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.get('email')?.invalid}" placeholder="john@example.com">
+            </div>
+            <div *ngIf="hasError('email', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Email Address is required.</div>
+            <div *ngIf="hasError('email', 'email')" class="text-danger small mt-1 ms-1 fw-medium">Please enter a valid email.</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Phone & DOB -->
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Phone Number</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="user" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="tel" formControlName="phone" class="form-control custom-input ps-5 py-3 fs-6" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.get('phone')?.invalid}" placeholder="(555) 123-4567">
+            </div>
+            <div *ngIf="hasError('phone', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Phone Number is required.</div>
+            <div *ngIf="hasError('phone', 'pattern')" class="text-danger small mt-1 ms-1 fw-medium">Please enter a valid phone format.</div>
+          </div>
+          
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Date of Birth</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="calendar" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="date" formControlName="dob" class="form-control custom-input ps-5 py-3 fs-6 text-muted" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.get('dob')?.invalid}">
+            </div>
+            <div *ngIf="hasError('dob', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Date of Birth is required.</div>
+          </div>
+        </div>
+
+        <!-- Row 3: Gender & Address -->
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Gender</label>
+            <select class="form-select custom-input py-3 fs-6 shadow-sm" formControlName="gender" 
+                    [ngClass]="{'is-invalid-input': submitted && registerForm.get('gender')?.invalid}">
+              <option value="" disabled selected>Select Gender...</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <div *ngIf="hasError('gender', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Gender is required.</div>
+          </div>
+          
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Home Address</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="map-pin" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="text" formControlName="address" class="form-control custom-input ps-5 py-3 fs-6" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.get('address')?.invalid}" placeholder="123 Healthway Dr, City, State">
+            </div>
+            <div *ngIf="hasError('address', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Home Address is required.</div>
+          </div>
+        </div>
+
+        <!-- Row 4: Password -->
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Password</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="lock" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="password" formControlName="password" class="form-control custom-input ps-5 py-3 fs-6" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.get('password')?.invalid}" placeholder="••••••••">
+            </div>
+            <div *ngIf="hasError('password', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Password is required.</div>
+            <div *ngIf="hasError('password', 'minlength')" class="text-danger small mt-1 ms-1 fw-medium">Password must be at least 8 characters.</div>
+          </div>
+          
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold text-dark mb-2">Confirm Password</label>
+            <div class="position-relative shadow-sm rounded-3">
+              <div class="position-absolute top-50 start-0 translate-middle-y ps-3 pointer-events-none d-flex align-items-center">
+                <lucide-icon name="lock" class="icon-muted"></lucide-icon>
+              </div>
+              <input type="password" formControlName="confirmPassword" class="form-control custom-input ps-5 py-3 fs-6" 
+                     [ngClass]="{'is-invalid-input': submitted && registerForm.hasError('passwordMismatch')}" placeholder="••••••••">
+            </div>
+            <div *ngIf="hasError('confirmPassword', 'required')" class="text-danger small mt-1 ms-1 fw-medium">Please confirm your password.</div>
+            <div *ngIf="submitted && registerForm.hasError('passwordMismatch')" class="text-danger small mt-1 ms-1 fw-medium">Passwords do not match.</div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="mt-4">
+          <button type="submit" 
+                  class="btn btn-trustblue w-100 py-3 fs-6 fw-semibold rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
+                  [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            {{ loading ? 'Creating Account...' : 'Create Account' }}
+          </button>
+        </div>
+        
+      </form>
+
+      <div class="position-relative text-center mt-5 mb-4">
+         <hr class="text-secondary opacity-25 m-0">
+         <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 small text-muted fw-medium whitespace-nowrap">
+           Already have an account?
+         </span>
+      </div>
+
+      <button routerLink="/login" type="button" class="btn btn-outline-secondary bg-white w-100 py-3 fs-6 fw-medium rounded-3 shadow-sm text-slate-700 hover-bg-slate-50 border-slate-300">
+        Sign In
+      </button>
+
+    </div>
+  </div>
+</div>

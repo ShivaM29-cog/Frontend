@@ -1,0 +1,102 @@
+<div class="container-fluid py-4 px-4 px-lg-5 mx-auto" style="max-width: 900px;">
+  
+  <div class="mb-4">
+    <h2 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+      <lucide-icon name="shield-plus" class="text-primary" style="width: 28px; height: 28px;"></lucide-icon>
+      Log New Compliance Record
+    </h2>
+    <p class="text-muted mb-0">Create a new compliance tracking record against a specific system entity.</p>
+  </div>
+
+  <div *ngIf="showSuccess()" class="alert alert-success d-flex align-items-center gap-2 border-0 shadow-sm rounded-3 mb-4" role="alert" style="background-color: #ecfdf5; color: #065f46;">
+    <lucide-icon name="check-circle-2" style="width: 20px; height: 20px;"></lucide-icon>
+    <div><strong>Success!</strong> The compliance record has been securely logged.</div>
+  </div>
+
+  <div *ngIf="error()" class="alert alert-danger d-flex align-items-center gap-2 border-0 shadow-sm rounded-3 mb-4" role="alert">
+    <lucide-icon name="alert-triangle" style="width: 20px; height: 20px;"></lucide-icon>
+    <div>{{ error() }}</div>
+  </div>
+
+  <div class="card border border-light shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+      
+      <form [formGroup]="complianceForm" (ngSubmit)="onSubmit()">
+        
+        <div class="row g-4">
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Entity ID</label>
+            <input type="text" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="complianceForm.get('entityId')?.invalid && complianceForm.get('entityId')?.touched"
+                   formControlName="entityId" 
+                   placeholder="e.g., 10452">
+            
+            <div *ngIf="complianceForm.get('entityId')?.hasError('required')" class="invalid-feedback">
+              Entity ID is required.
+            </div>
+            <div *ngIf="complianceForm.get('entityId')?.hasError('pattern')" class="invalid-feedback">
+              Entity ID must be a numeric whole number.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Compliance Type</label>
+            <select class="form-select py-2.5 bg-light border-0" 
+                    [class.is-invalid]="complianceForm.get('type')?.invalid && complianceForm.get('type')?.touched"
+                    formControlName="type">
+              <option value="" disabled selected>Select audit type...</option>
+              <option *ngFor="let t of complianceTypes" [value]="t">{{ t }}</option>
+            </select>
+            <div class="invalid-feedback">Please select a compliance type.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark d-flex align-items-center gap-1">
+              Date <lucide-icon name="calendar-clock" class="text-muted" style="width: 14px; height: 14px; margin-bottom: 2px;"></lucide-icon>
+            </label>
+            <input type="date" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="complianceForm.get('date')?.invalid && complianceForm.get('date')?.touched"
+                   formControlName="date">
+            <div *ngIf="complianceForm.get('date')?.hasError('required')" class="invalid-feedback">
+              A date is required.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Initial Result</label>
+            <select class="form-select py-2.5 bg-light border-0" 
+                    [class.is-invalid]="complianceForm.get('result')?.invalid && complianceForm.get('result')?.touched"
+                    formControlName="result">
+              <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+            </select>
+            <div class="invalid-feedback">Result is required.</div>
+          </div>
+
+          <div class="col-12 mt-4">
+            <label class="form-label fw-semibold text-dark d-flex align-items-center gap-1">
+              Compliance Notes & Scope
+            </label>
+            <textarea class="form-control py-3 bg-light border-0" 
+                      [class.is-invalid]="complianceForm.get('notes')?.invalid && complianceForm.get('notes')?.touched"
+                      formControlName="notes" 
+                      rows="4" 
+                      placeholder="Detail the scope, requirements, or preliminary observations..."></textarea>
+            <div class="invalid-feedback">Initial notes are required to log this record.</div>
+          </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end mt-5 pt-4 border-top">
+          <button type="submit" class="btn text-white px-5 py-2.5 fw-medium rounded-3 shadow-sm transition-all" 
+                  [disabled]="complianceForm.invalid || loading()"
+                  style="background-color: #2A5C82;">
+            Create Record
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>

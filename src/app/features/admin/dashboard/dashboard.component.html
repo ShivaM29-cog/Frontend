@@ -1,0 +1,134 @@
+<div class="pb-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-bold text-dark mb-1">Admin Dashboard</h4>
+      <p class="text-muted mb-0 small">Live operational summary across care delivery.</p>
+    </div>
+    <button class="btn btn-light rounded-3 d-flex align-items-center gap-2" (click)="loadSummary()">
+      <lucide-icon name="refresh-cw" style="width: 16px; height: 16px"></lucide-icon>
+      Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading()" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div
+    *ngIf="error() && !loading()"
+    class="alert alert-danger border-0 rounded-3 d-flex align-items-center gap-2"
+  >
+    <lucide-icon name="alert-triangle" style="width: 20px; height: 20px"></lucide-icon>
+    {{ error() }}
+  </div>
+
+  <ng-container *ngIf="summary() as data">
+    <div class="dashboard-grid mb-4">
+      <div class="metric-card">
+        <div class="metric-icon bg-primary-subtle text-primary">
+          <lucide-icon name="users"></lucide-icon>
+        </div>
+        <div>
+          <div class="metric-value">{{ data.totalPatients }}</div>
+          <div class="metric-label">Patients</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon bg-success-subtle text-success">
+          <lucide-icon name="stethoscope"></lucide-icon>
+        </div>
+        <div>
+          <div class="metric-value">{{ data.totalDoctors }}</div>
+          <div class="metric-label">Doctors</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon bg-info-subtle text-info">
+          <lucide-icon name="calendar-check"></lucide-icon>
+        </div>
+        <div>
+          <div class="metric-value">{{ data.totalAppointments }}</div>
+          <div class="metric-label">Appointments</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon bg-warning-subtle text-warning">
+          <lucide-icon name="hospital"></lucide-icon>
+        </div>
+        <div>
+          <div class="metric-value">{{ data.totalHospitals }}</div>
+          <div class="metric-label">Hospitals</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+          <div class="card-body">
+            <h6 class="fw-bold text-dark mb-3">Appointment Flow</h6>
+            <div class="row g-3">
+              <div class="col-sm-4">
+                <div class="sub-metric">
+                  <span class="text-muted small">Pending</span>
+                  <strong>{{ data.pendingAppointments }}</strong>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="sub-metric">
+                  <span class="text-muted small">Completed</span>
+                  <strong>{{ data.completedAppointments }}</strong>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="sub-metric">
+                  <span class="text-muted small">Cancelled</span>
+                  <strong>{{ data.cancelledAppointments }}</strong>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Completion rate</span>
+                <span>{{ completionRate() }}%</span>
+              </div>
+              <div class="progress dashboard-progress">
+                <div class="progress-bar" [style.width.%]="completionRate()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+          <div class="card-body">
+            <h6 class="fw-bold text-dark mb-3">Operations</h6>
+            <div class="operation-row">
+              <span>Treatments</span>
+              <strong>{{ data.totalTreatments }}</strong>
+            </div>
+            <div class="operation-row">
+              <span>Total Beds</span>
+              <strong>{{ data.totalBeds }}</strong>
+            </div>
+            <div class="operation-row">
+              <span>Compliance Pass</span>
+              <strong class="text-success">{{ data.compliancePass }}</strong>
+            </div>
+            <div class="operation-row">
+              <span>Compliance Fail</span>
+              <strong class="text-danger">{{ data.complianceFail }}</strong>
+            </div>
+            <div class="operation-row">
+              <span>Compliance Pending</span>
+              <strong class="text-warning">{{ data.compliancePending }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

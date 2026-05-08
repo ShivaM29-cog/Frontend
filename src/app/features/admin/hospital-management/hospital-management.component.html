@@ -1,0 +1,192 @@
+<div class="container-fluid py-4 px-4 px-lg-5 mx-auto" style="max-width: 1200px;">
+  
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold text-dark mb-1 d-flex align-items-center">
+        <lucide-icon name="building-2" class="text-primary me-3" style="width: 36px; height: 36px; stroke-width: 2.5;"></lucide-icon>
+        Hospital Directory
+      </h2>
+      <p class="text-muted mb-0">Manage network facilities, capacities, and operational statuses.</p>
+    </div>
+    
+    <div class="d-flex flex-column flex-sm-row gap-3" style="width: 100%; max-width: 500px;">
+      <div class="position-relative flex-grow-1">
+        <lucide-icon name="search" class="position-absolute text-muted" style="width: 18px; height: 18px; top: 50%; left: 12px; transform: translateY(-50%);"></lucide-icon>
+        <input type="text" class="form-control py-2 bg-white shadow-sm border-light" style="padding-left: 38px; border-radius: 8px;" 
+               placeholder="Search by name, location, or ID..."
+               [ngModel]="searchTerm()" (ngModelChange)="searchHospitals($event)">
+      </div>
+      
+      <button class="btn text-white px-4 py-2 fw-medium shadow-sm d-flex align-items-center justify-content-center gap-2" 
+              style="background-color: #2A5C82; white-space: nowrap; border-radius: 8px; line-height: 1;"
+              (click)="openCreateModal()">
+        <lucide-icon name="plus" class="flex-shrink-0 d-flex" style="width: 18px; height: 18px;"></lucide-icon> Add Hospital
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="showSuccess()" class="alert alert-success d-flex align-items-center gap-2 border-0 shadow-sm rounded-3 mb-4" style="background-color: #ecfdf5; color: #065f46;">
+    <lucide-icon name="check-circle-2" style="width: 20px; height: 20px;"></lucide-icon>
+    <div><strong>Success!</strong> {{ successMessage() }}</div>
+  </div>
+
+  <div class="card border border-light shadow-sm rounded-4 overflow-hidden mb-5">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">ID</th>
+
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Facility Name</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Location</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Capacity</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Status</th>
+            <th class="text-end py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="border-top-0">
+          <tr *ngFor="let hospital of paginatedHospitals()">
+            <td class="px-4 py-3 fw-bold text-dark" style="font-size: 0.85rem;">#{{ hospital.hospitalID }}</td>
+
+            <td class="px-4 py-3 fw-bold text-dark" style="font-size: 0.9rem;">{{ hospital.name }}</td>
+            
+            <td class="px-4 py-3 text-secondary" style="font-size: 0.85rem; max-width: 200px;">
+              <div class="d-flex align-items-start gap-2">
+                <lucide-icon name="map-pin" class="flex-shrink-0 mt-1" style="width: 14px; height: 14px;"></lucide-icon>
+                <span style="word-wrap: break-word;">{{ hospital.location }}</span>
+              </div>
+            </td>
+
+            <td class="px-4 py-3 fw-medium text-dark" style="font-size: 0.85rem;">{{ hospital.capacity }} beds</td>
+            
+            <td class="px-4 py-3">
+              <span *ngIf="hospital.status === 'Active'" class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3">ACTIVE</span>
+              <span *ngIf="hospital.status === 'Inactive'" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-3">INACTIVE</span>
+            </td>
+            
+            <td class="px-4 py-3 text-end">
+              <div class="d-flex justify-content-end gap-2 flex-nowrap">
+                <button class="btn btn-sm btn-light border text-secondary fw-medium rounded-2 px-3 hover-bg-gray" (click)="openEditModal(hospital)">
+                  <lucide-icon name="edit-2" style="width: 14px; height: 14px; margin-right: 4px;"></lucide-icon> Edit
+                </button>
+                <button class="btn btn-sm btn-light border text-danger fw-medium rounded-2 px-3 hover-bg-gray" (click)="deleteHospital(hospital.hospitalID)">
+                  <lucide-icon name="trash-2" style="width: 14px; height: 14px;"></lucide-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredHospitals().length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">No hospitals found matching your criteria.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="filteredHospitals().length > 0" class="card-footer bg-white border-top py-3 px-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+      <div class="text-muted fw-medium" style="font-size: 0.85rem;">
+        Showing <span class="text-dark">{{ startIndex() }}</span> to <span class="text-dark">{{ endIndex() }}</span> of <span class="text-dark">{{ filteredHospitals().length }}</span> hospitals
+      </div>
+      <div class="d-flex gap-1">
+        <button class="btn btn-sm btn-light border px-3" [disabled]="currentPage() === 1" (click)="previousPage()">Prev</button>
+        <button *ngFor="let page of pageNumbers()" class="btn btn-sm border px-3" [class.btn-dark]="currentPage() === page" [class.btn-light]="currentPage() !== page" (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        <button class="btn btn-sm btn-light border px-3" [disabled]="currentPage() === totalPages()" (click)="nextPage()">Next</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div [class.d-none]="!isModalOpen()" [class.d-flex]="isModalOpen()" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 justify-content-center align-items-center p-4 transition-all" style="z-index: 1050; backdrop-filter: blur(2px);">
+  <div class="card border-0 shadow-lg rounded-4 w-100" style="max-width: 600px;">
+    <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center sticky-top">
+      <h5 class="fw-bold text-dark mb-0 d-flex align-items-center justify-content-center gap-2" style="line-height: 1;">
+        <lucide-icon [name]="isEditing() ? 'edit-2' : 'plus'" class="text-primary flex-shrink-0 d-flex" style="width: 20px; height: 20px;"></lucide-icon> 
+        <span>{{ isEditing() ? 'Update Hospital Details' : 'Register New Hospital' }}</span>
+      </h5>
+      <button class="btn btn-light btn-sm rounded-circle d-flex p-2" (click)="closeModal()">
+        <lucide-icon name="x" style="width: 18px; height: 18px;"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="card-body p-4 p-md-5">
+      <form [formGroup]="hospitalForm" (ngSubmit)="onSubmit()">
+        <div class="row g-4">
+          <div class="col-12">
+            <label class="form-label fw-semibold text-dark">Facility Name</label>
+            <input type="text" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="hospitalForm.get('name')?.invalid && hospitalForm.get('name')?.touched"
+                   formControlName="name" placeholder="e.g., General City Hospital">
+            <div class="invalid-feedback">Facility name is required.</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold text-dark">Geographic Location</label>
+            <input type="text" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="hospitalForm.get('location')?.invalid && hospitalForm.get('location')?.touched"
+                   formControlName="location" placeholder="e.g., North District, Sector 4">
+            <div class="invalid-feedback">Location is required.</div>
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Max Bed Capacity</label>
+            <input type="number" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="hospitalForm.get('capacity')?.invalid && hospitalForm.get('capacity')?.touched"
+                   formControlName="capacity" placeholder="1 - 10000">
+            <div class="invalid-feedback">Capacity must be between 1 and 10000.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Operational Status</label>
+            <select class="form-select py-2.5 bg-light border-0 fw-medium" 
+                    [class.is-invalid]="hospitalForm.get('status')?.invalid && hospitalForm.get('status')?.touched"
+                    formControlName="status">
+              <option value="" disabled selected>Select status...</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <div class="invalid-feedback">Status selection is required.</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-5 pt-4 border-top">
+          <button type="button" class="btn btn-light px-4 py-2.5 fw-medium" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn text-white px-5 py-2.5 fw-medium shadow-sm" 
+                  [disabled]="hospitalForm.invalid" 
+                  style="background-color: #2A5C82;">
+            {{ isEditing() ? 'Save Changes' : 'Register Hospital' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div [class.d-none]="!showDeleteConfirmation()" 
+     [class.d-flex]="showDeleteConfirmation()" 
+     class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 justify-content-center align-items-center p-4 transition-all" 
+     style="z-index: 1060; backdrop-filter: blur(4px);">
+  
+  <div class="card border-0 shadow-lg rounded-4 w-100" style="max-width: 420px;">
+    <div class="card-body p-4 p-md-5 text-center">
+      <div class="mb-4 text-danger bg-danger bg-opacity-10 rounded-circle d-inline-flex p-3">
+        <lucide-icon name="alert-triangle" style="width: 42px; height: 42px; stroke-width: 2;"></lucide-icon>
+      </div>
+      
+      <h4 class="fw-bold text-dark mb-3">Delete Hospital?</h4>
+      <p class="text-muted mb-4" style="font-size: 0.95rem;">
+        Are you sure you want to permanently delete this hospital? This action cannot be undone and will remove all associated facility data.
+      </p>
+
+      <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-2">
+        <button type="button" class="btn btn-light px-4 py-2.5 fw-medium border flex-grow-1 hover-bg-gray" (click)="cancelDelete()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-danger px-4 py-2.5 fw-bold text-white shadow-sm flex-grow-1" (click)="executeDelete()">
+          Yes, Delete Record
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

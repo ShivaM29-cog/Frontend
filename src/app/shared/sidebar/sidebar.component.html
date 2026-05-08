@@ -1,0 +1,63 @@
+<div class="h-100 d-flex flex-column bg-white border-end" style="width: 280px;">
+  
+  <!-- Top App Logo -->
+  <div class="px-4 border-bottom d-flex align-items-center" style="height: 80px;">
+    <div class="d-flex align-items-center gap-3 text-decoration-none w-100">
+      <div class="text-white d-flex align-items-center justify-content-center shadow-sm" style="background-color: #2A5C82; width: 42px; height: 42px; border-radius: 10px;">
+        <lucide-icon name="shield" style="width: 24px; height: 24px;"></lucide-icon>
+      </div>
+      <span class="fw-bold text-dark" style="font-size: 1.35rem; letter-spacing: -0.5px;">HealthCareGov</span>
+    </div>
+  </div>
+
+  <!-- Dynamic Navigation Menu (With the Bug Fix) -->
+  <div class="flex-grow-1 overflow-auto py-4">
+    
+    <!-- ADDED: trackBy: trackBySection -->
+    <ng-container *ngFor="let section of navSections(); trackBy: trackBySection">
+      
+      <div class="px-4 mb-4 pb-1">
+        <div class="fw-bold text-muted mb-3 text-uppercase" style="letter-spacing: 0.05em; font-size: 0.75rem;">
+          {{ section.title }}
+        </div>
+        
+        <nav class="d-flex flex-column gap-2">
+          
+          <!-- ADDED: trackBy: trackByItem -->
+          <a *ngFor="let item of section.items; trackBy: trackByItem" 
+             [routerLink]="item.path" 
+             routerLinkActive="active-nav-link" 
+             class="nav-link text-decoration-none d-flex align-items-center gap-3 px-3 py-3 rounded-3 text-secondary transition-all">
+            
+            <lucide-icon [name]="item.icon" style="width: 20px; height: 20px;"></lucide-icon>
+            <span class="fw-medium text-dark" style="font-size: 0.95rem;">{{ item.name }}</span>
+            
+          </a>
+        </nav>
+      </div>
+
+    </ng-container>
+  </div>    
+
+  <!-- Full-Width User Profile -->
+  <div class="px-4 py-3 border-top bg-light mt-auto">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 42px; height: 42px; background-color: #2A5C82;">
+        {{ user().initials }}
+      </div>
+      <div class="overflow-hidden">
+        <div class="fw-semibold text-dark text-truncate" style="font-size: 0.95rem; line-height: 1.2;">{{ user().name }}</div>
+        <div class="text-muted text-truncate" style="font-size: 0.8rem; margin-top: 2px;">{{ user().title }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign Out Button -->
+  <div class="px-4 py-3 border-top">
+    <a (click)="handleLogout()" class="nav-link text-decoration-none d-flex align-items-center gap-3 px-3 py-3 rounded-3 text-secondary transition-all cursor-pointer">
+      <lucide-icon name="log-out" style="width: 20px; height: 20px;"></lucide-icon>
+      <span class="fw-medium text-dark" style="font-size: 0.95rem;">Sign Out</span>
+    </a>
+  </div>
+  
+</div>

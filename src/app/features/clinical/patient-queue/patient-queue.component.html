@@ -1,0 +1,150 @@
+<div class="pb-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-bold text-dark mb-1">Patient Queue</h4>
+      <p class="text-muted mb-0 small">View and manage today's appointments.</p>
+    </div>
+    <button
+      class="btn btn-light rounded-3 d-flex align-items-center gap-2"
+      (click)="loadAppointments()"
+    >
+      <lucide-icon name="refresh-cw" style="width: 16px; height: 16px"></lucide-icon>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading()" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div
+    *ngIf="error()"
+    class="alert alert-danger border-0 rounded-3 d-flex align-items-center gap-2 mb-3"
+  >
+    <lucide-icon name="alert-triangle" style="width: 20px; height: 20px"></lucide-icon>
+    {{ error() }}
+  </div>
+
+  <!-- Appointments Table -->
+  <div *ngIf="!loading()" class="card border-0 shadow-sm rounded-3">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr class="bg-light">
+            <th
+              class="border-0 fw-semibold text-muted small text-uppercase py-3 ps-4"
+              style="letter-spacing: 0.05em"
+            >
+              ID
+            </th>
+            <th
+              class="border-0 fw-semibold text-muted small text-uppercase py-3"
+              style="letter-spacing: 0.05em"
+            >
+              Date
+            </th>
+            <th
+              class="border-0 fw-semibold text-muted small text-uppercase py-3"
+              style="letter-spacing: 0.05em"
+            >
+              Time
+            </th>
+            <th
+              class="border-0 fw-semibold text-muted small text-uppercase py-3"
+              style="letter-spacing: 0.05em"
+            >
+              Patient ID
+            </th>
+            <th
+              class="border-0 fw-semibold text-muted small text-uppercase py-3"
+              style="letter-spacing: 0.05em"
+            >
+              Status
+            </th>
+            <th
+              class="border-0 fw-semibold text-muted small text-uppercase py-3 pe-4 text-end"
+              style="letter-spacing: 0.05em"
+            >
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let appt of appointments()">
+            <td class="ps-4 py-3 fw-medium text-dark">#{{ appt.appointmentid }}</td>
+            <td class="py-3 text-muted">{{ appt.date }}</td>
+            <td class="py-3 text-muted">{{ appt.time }}</td>
+            <td class="py-3 text-muted">{{ appt.patientid }}</td>
+            <td class="py-3">
+              <span
+                class="badge rounded-pill px-3 py-1 fw-medium"
+                [ngClass]="getStatusBadgeClass(appt.status)"
+                >{{ appt.status }}</span
+              >
+            </td>
+            <td class="py-3 pe-4 text-end">
+              <div class="d-flex gap-1 justify-content-end">
+                <button
+                  *ngIf="
+                    appt.status === 'PENDING' &&
+                    ['HOSPITAL_ADMINISTRATOR', 'DOCTOR'].includes(roleService.currentRole())
+                  "
+                  class="btn btn-sm btn-outline-success rounded-pill px-3"
+                  (click)="confirm(appt.appointmentid)"
+                  [disabled]="actionLoading() === appt.appointmentid"
+                >
+                  Confirm
+                </button>
+                <button
+                  *ngIf="
+                    appt.status === 'CONFIRMED' &&
+                    roleService.currentRole() === 'HOSPITAL_ADMINISTRATOR'
+                  "
+                  class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                  (click)="checkin(appt.appointmentid)"
+                  [disabled]="actionLoading() === appt.appointmentid"
+                >
+                  Check In
+                </button>
+                <button
+                  *ngIf="
+                    roleService.currentRole() === 'HOSPITAL_ADMINISTRATOR' &&
+                    appt.status !== 'CANCELLED'
+                  "
+                  class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                  (click)="cancelAdmin(appt.appointmentid)"
+                  [disabled]="actionLoading() === appt.appointmentid"
+                >
+                  Cancel
+                </button>
+                <button
+                  *ngIf="
+                    roleService.currentRole() !== 'HOSPITAL_ADMINISTRATOR' &&
+                    appt.status !== 'CANCELLED'
+                  "
+                  class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                  (click)="cancel(appt.appointmentid)"
+                  [disabled]="actionLoading() === appt.appointmentid"
+                >
+                  Cancel
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="appointments().length === 0" class="text-center py-5">
+      <lucide-icon
+        name="calendar"
+        style="width: 48px; height: 48px; color: #cbd5e1"
+        class="mb-3"
+      ></lucide-icon>
+      <p class="text-muted mb-0">No appointments found.</p>
+    </div>
+  </div>
+</div>

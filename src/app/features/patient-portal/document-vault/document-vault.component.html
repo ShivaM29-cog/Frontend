@@ -1,0 +1,65 @@
+<div class="pb-4">
+  <div class="mb-4">
+    <h4 class="fw-bold text-dark mb-1">Document Vault</h4>
+    <p class="text-muted mb-0 small">Upload one identity or health card document for verification.</p>
+  </div>
+
+  <div *ngIf="loading()" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="error()" class="alert alert-danger border-0 rounded-3">{{ error() }}</div>
+  <div *ngIf="success()" class="alert alert-success border-0 rounded-3">{{ success() }}</div>
+
+  <div *ngIf="!loading()" class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+      <div *ngIf="documents().length === 0" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold small">Document Type</label>
+          <select [(ngModel)]="docType" class="form-select border-light bg-light rounded-3">
+            <option value="IDProof">IDProof</option>
+            <option value="HealthCard">HealthCard</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-semibold small">Document File</label>
+          <input
+            type="file"
+            class="form-control border-light bg-light rounded-3"
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onFileSelected($event)"
+          />
+        </div>
+        <div class="col-md-3">
+          <button
+            class="btn btn-primary rounded-3 w-100 d-flex align-items-center justify-content-center gap-2"
+            (click)="uploadDocument()"
+            [disabled]="uploading() || !selectedFile"
+          >
+            <span *ngIf="uploading()" class="spinner-border spinner-border-sm"></span>
+            Upload
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="documents().length > 0">
+        <h6 class="fw-bold mb-3">Uploaded Document</h6>
+        <div *ngFor="let doc of documents()" class="document-row">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+              <lucide-icon name="file-check" style="width: 20px; height: 20px;"></lucide-icon>
+            </div>
+            <div>
+              <div class="fw-semibold text-dark">{{ doc.docType }}</div>
+              <div class="text-muted small">{{ doc.fileURI }}</div>
+            </div>
+          </div>
+          <span class="badge bg-warning-subtle text-warning rounded-pill px-3">
+            {{ doc.verificationStatus }}
+          </span>
+        </div>
+        <p class="text-muted small mb-0 mt-3">Only one document can be uploaded for verification.</p>
+      </div>
+    </div>
+  </div>
+</div>

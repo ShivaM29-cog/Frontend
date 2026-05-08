@@ -1,0 +1,194 @@
+<div class="container-fluid py-4 px-4 px-lg-5 mx-auto" style="max-width: 1200px;">
+  
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold text-dark mb-1 d-flex align-items-center">
+        <lucide-icon name="package" class="text-primary me-3" style="width: 36px; height: 36px; stroke-width: 2.5;"></lucide-icon>
+        Resource Allocations
+      </h2>
+      <p class="text-muted mb-0">Manage beds, staff, and equipment distributed across network hospitals.</p>
+    </div>
+    
+    <div class="d-flex flex-column flex-sm-row gap-3" style="width: 100%; max-width: 500px;">
+      
+      <div class="position-relative flex-grow-1">
+        <lucide-icon name="search" class="position-absolute text-muted" style="width: 18px; height: 18px; top: 50%; left: 12px; transform: translateY(-50%);"></lucide-icon>
+        <input type="text" class="form-control py-2 bg-white shadow-sm border-light" style="padding-left: 38px; border-radius: 8px;" 
+               placeholder="Search by ID, hospital, or type..."
+               [ngModel]="searchTerm()" (ngModelChange)="updateSearch($event)">
+      </div>
+      
+      <button class="btn text-white px-4 py-2 fw-medium shadow-sm d-flex align-items-center justify-content-center gap-2" 
+              style="background-color: #2A5C82; white-space: nowrap; border-radius: 8px; line-height: 1;"
+              (click)="openCreateModal()">
+        <lucide-icon name="plus" class="flex-shrink-0 d-flex" style="width: 18px; height: 18px;"></lucide-icon> Allocate Resource
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="showSuccess()" class="alert alert-success d-flex align-items-center gap-2 border-0 shadow-sm rounded-3 mb-4" style="background-color: #ecfdf5; color: #065f46;">
+    <lucide-icon name="check-circle-2" style="width: 20px; height: 20px;"></lucide-icon>
+    <div><strong>Success!</strong> {{ successMessage() }}</div>
+  </div>
+
+  <div class="card border border-light shadow-sm rounded-4 overflow-hidden mb-5">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Res. ID</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Hospital Assignment</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Resource Type</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Quantity</th>
+            <th class="py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Status</th>
+            <th class="text-end py-3 px-4 text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="border-top-0">
+          <tr *ngFor="let resource of paginatedResources()">
+            <td class="px-4 py-3 fw-bold text-dark" style="font-size: 0.85rem;">#{{ resource.resourceID }}</td>
+            <td class="px-4 py-3 fw-bold text-dark" style="font-size: 0.9rem;">
+              <span class="text-secondary fw-normal me-1" style="font-size: 0.75rem;">[ID: {{ resource.hospitalID }}]</span>
+              {{ resource.hospitalName }}
+            </td>
+            <td class="px-4 py-3 fw-medium text-secondary" style="font-size: 0.85rem;">{{ resource.type }}</td>
+            <td class="px-4 py-3 fw-bold text-dark" style="font-size: 0.85rem;">{{ resource.quantity | number }}</td>
+            
+            <td class="px-4 py-3">
+              <span *ngIf="resource.status === 'Available'" class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3">AVAILABLE</span>
+              <span *ngIf="resource.status === 'Unavailable'" class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3">UNAVAILABLE</span>
+            </td>
+            
+            <td class="px-4 py-3 text-end">
+              <div class="d-flex justify-content-end gap-2 flex-nowrap">
+                <button class="btn btn-sm btn-light border text-secondary fw-medium rounded-2 px-3 hover-bg-gray" (click)="openEditModal(resource)">
+                  <lucide-icon name="edit-2" style="width: 14px; height: 14px; margin-right: 4px;"></lucide-icon> Edit
+                </button>
+                <button class="btn btn-sm btn-light border text-danger fw-medium rounded-2 px-3 hover-bg-gray" (click)="deleteResource(resource.resourceID)">
+                  <lucide-icon name="trash-2" style="width: 14px; height: 14px;"></lucide-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredResources().length === 0">
+            <td colspan="6" class="text-center py-5 text-muted">No resources found matching your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="filteredResources().length > 0" class="card-footer bg-white border-top py-3 px-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+      <div class="text-muted fw-medium" style="font-size: 0.85rem;">
+        Showing <span class="text-dark">{{ startIndex() }}</span> to <span class="text-dark">{{ endIndex() }}</span> of <span class="text-dark">{{ filteredResources().length }}</span> resources
+      </div>
+      <div class="d-flex gap-1">
+        <button class="btn btn-sm btn-light border px-3" [disabled]="currentPage() === 1" (click)="previousPage()">Prev</button>
+        <button *ngFor="let page of pageNumbers()" class="btn btn-sm border px-3" [class.btn-dark]="currentPage() === page" [class.btn-light]="currentPage() !== page" (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        <button class="btn btn-sm btn-light border px-3" [disabled]="currentPage() === totalPages()" (click)="nextPage()">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div [class.d-none]="!isModalOpen()" [class.d-flex]="isModalOpen()" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 justify-content-center align-items-center p-4 transition-all" style="z-index: 1050; backdrop-filter: blur(2px);">
+  <div class="card border-0 shadow-lg rounded-4 w-100" style="max-width: 600px;">
+    
+    <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center sticky-top">
+      <h5 class="fw-bold text-dark mb-0 d-flex align-items-center justify-content-center gap-2" style="line-height: 1;">
+        <lucide-icon [name]="isEditing() ? 'edit-2' : 'plus'" class="text-primary flex-shrink-0 d-flex" style="width: 20px; height: 20px;"></lucide-icon> 
+        <span>{{ isEditing() ? 'Update Resource' : 'Allocate New Resource' }}</span>
+      </h5>
+      <button class="btn btn-light btn-sm rounded-circle d-flex p-2" (click)="closeModal()">
+        <lucide-icon name="x" style="width: 18px; height: 18px;"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="card-body p-4 p-md-5">
+      <form [formGroup]="resourceForm" (ngSubmit)="onSubmit()">
+        <div class="row g-4">
+          
+          <div class="col-12">
+            <label class="form-label fw-semibold text-dark">Assign to Hospital (Enter ID)</label>
+            <input type="text" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="resourceForm.get('hospitalID')?.invalid && resourceForm.get('hospitalID')?.touched"
+                   formControlName="hospitalID" placeholder="e.g., 101">
+            <div class="invalid-feedback">A valid numeric Hospital ID is required.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Resource Type</label>
+            <select class="form-select py-2.5 bg-light border-0 fw-medium" 
+                    [class.is-invalid]="resourceForm.get('type')?.invalid && resourceForm.get('type')?.touched"
+                    formControlName="type">
+              <option value="" disabled selected>Select category...</option>
+              <option value="BEDS">Beds</option>
+              <option value="STAFFS">Staff</option>
+              <option value="EQUIPMENTS">Equipment</option>
+            </select>
+            <div class="invalid-feedback">Resource type is required.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Quantity Allocation</label>
+            <input type="number" class="form-control py-2.5 bg-light border-0" 
+                   [class.is-invalid]="resourceForm.get('quantity')?.invalid && resourceForm.get('quantity')?.touched"
+                   formControlName="quantity" placeholder="1 - 100,000">
+            <div class="invalid-feedback">A valid quantity is required.</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold text-dark">Current Status</label>
+            <select class="form-select py-2.5 bg-light border-0 fw-medium" 
+                    [class.is-invalid]="resourceForm.get('status')?.invalid && resourceForm.get('status')?.touched"
+                    formControlName="status">
+              <option value="" disabled selected>Set availability...</option>
+              <option value="Available">Available</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+            <div class="invalid-feedback">Status selection is required.</div>
+          </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-5 pt-4 border-top">
+          <button type="button" class="btn btn-light px-4 py-2.5 fw-medium" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn text-white px-5 py-2.5 fw-medium shadow-sm" 
+                  [disabled]="resourceForm.invalid" 
+                  style="background-color: #2A5C82;">
+            {{ isEditing() ? 'Save Changes' : 'Allocate Resource' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div [class.d-none]="!showDeleteConfirmation()" 
+     [class.d-flex]="showDeleteConfirmation()" 
+     class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 justify-content-center align-items-center p-4 transition-all" 
+     style="z-index: 1060; backdrop-filter: blur(4px);">
+  
+  <div class="card border-0 shadow-lg rounded-4 w-100" style="max-width: 420px;">
+    <div class="card-body p-4 p-md-5 text-center">
+      <div class="mb-4 text-danger bg-danger bg-opacity-10 rounded-circle d-inline-flex p-3">
+        <lucide-icon name="alert-triangle" style="width: 42px; height: 42px; stroke-width: 2;"></lucide-icon>
+      </div>
+      
+      <h4 class="fw-bold text-dark mb-3">Remove Allocation?</h4>
+      <p class="text-muted mb-4" style="font-size: 0.95rem;">
+        Are you sure you want to permanently delete this resource allocation? This action cannot be undone.
+      </p>
+
+      <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-2">
+        <button type="button" class="btn btn-light px-4 py-2.5 fw-medium border flex-grow-1 hover-bg-gray" (click)="cancelDelete()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-danger px-4 py-2.5 fw-bold text-white shadow-sm flex-grow-1" (click)="executeDelete()">
+          Yes, Remove
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

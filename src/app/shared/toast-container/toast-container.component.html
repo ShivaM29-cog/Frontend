@@ -1,0 +1,26 @@
+<div class="toast-container position-fixed top-0 end-0 p-3">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="toast show border-0 shadow-sm"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      [class.text-bg-danger]="toast.variant === 'danger'"
+      [class.text-bg-success]="toast.variant === 'success'"
+      [class.text-bg-info]="toast.variant === 'info'"
+      [class.text-bg-warning]="toast.variant === 'warning'"
+    >
+      <div class="toast-header">
+        <strong class="me-auto">{{ toast.title }}</strong>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          [class.btn-close-white]="toast.variant !== 'warning'"
+          (click)="toastService.dismiss(toast.id)"
+        ></button>
+      </div>
+      <div class="toast-body">{{ toast.message }}</div>
+    </div>
+  }
+</div>

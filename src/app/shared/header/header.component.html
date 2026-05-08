@@ -1,0 +1,70 @@
+<header class="bg-white border-bottom px-4 d-flex align-items-center justify-content-end sticky-top" style="height: 80px; z-index: 1020;">
+  
+  <div class="d-flex align-items-center gap-4">
+    
+    <!-- DEMO ROLE SWITCHER -->
+    <div class="position-relative">
+      <!-- Pure Bootstrap 5 button classes -->
+      <button class="btn bg-white border rounded-3 d-flex align-items-center gap-3 shadow-sm" 
+              type="button" (click)="toggleDropdown()" 
+              style="padding: 0.6rem 1.25rem; transition: background-color 0.2s;"
+              onmouseover="this.style.backgroundColor='#f8fafc'" 
+              onmouseout="this.style.backgroundColor='#ffffff'">
+        
+        <lucide-icon name="flask-conical" class="text-secondary" style="width: 16px; height: 16px; margin-top: -1px;"></lucide-icon>
+        
+        <span class="fw-bold text-secondary" style="font-size: 0.75rem; letter-spacing: 2.5px;">DEMO</span>
+        
+        <!-- Updated to use the computed signal -->
+        <span class="badge rounded-pill fw-semibold" 
+              [style.backgroundColor]="currentRoleDisplay().bg" 
+              [style.color]="currentRoleDisplay().text" 
+              style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+          {{ currentRoleDisplay().name }}
+        </span>
+        
+        <lucide-icon name="chevron-down" class="text-secondary" style="width: 16px; height: 16px;"></lucide-icon>
+      </button>
+      
+      <!-- Wide Dropdown Menu -->
+      <ul class="dropdown-menu shadow border border-light mt-2 position-absolute end-0 p-2" 
+          [class.show]="isDropdownOpen" 
+          style="min-width: 260px; border-radius: 0.75rem;">
+        
+        <!-- Dropdown Header -->
+        <div class="px-3 py-2 mb-2 border-bottom">
+          <div class="fw-bold text-secondary text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Switch Demo Role</div>
+          <div class="text-muted small">Navigation adapts to the selected role</div>
+        </div>
+
+        <!-- Role List -->
+        <li *ngFor="let role of availableRoles">
+          <a class="dropdown-item p-2 px-3 rounded-3 cursor-pointer d-flex flex-column" 
+             style="transition: background-color 0.2s;"
+             [class.bg-light]="roleService.currentRole() === role.id"
+             (click)="switchRole(role.id)">
+             <div class="d-flex align-items-center justify-content-between">
+               <span class="fw-semibold text-dark">{{ role.name }}</span>
+               <div *ngIf="roleService.currentRole() === role.id" class="rounded-circle" style="width: 8px; height: 8px;" [style.backgroundColor]="role.text"></div>
+             </div>
+             <span class="text-muted" style="font-size: 0.75rem;">{{ role.desc }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="vr bg-secondary opacity-25" style="width: 1px; height: 24px;"></div>
+
+    <button routerLink="/notifications" class="btn btn-link p-0 text-secondary position-relative border-0 bg-transparent d-flex align-items-center" style="transition: color 0.2s;" onmouseover="this.style.color='#212529'" onmouseout="this.style.color='#6c757d'">
+      <lucide-icon name="bell" style="width: 22px; height: 22px;"></lucide-icon>
+      <span *ngIf="hasUnreadNotifications" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-2 border-white rounded-circle" style="margin-top: 2px; margin-left: -4px;">
+        <span class="visually-hidden">New notifications</span>
+      </span>
+    </button>
+
+    <button routerLink="/settings" class="btn btn-link p-0 rounded-circle overflow-hidden border border-2 border-light border-0 bg-transparent d-flex align-items-center" style="width: 38px; height: 38px;">
+      <img src="https://ui-avatars.com/api/?name=Admin+User&background=2A5C82&color=fff&bold=true" alt="Profile" class="w-100 h-100 object-fit-cover">
+    </button>
+    
+  </div>
+</header>

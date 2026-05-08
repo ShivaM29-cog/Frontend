@@ -1,0 +1,154 @@
+<div class="pb-4">
+  <div class="mb-4">
+    <h4 class="fw-bold text-dark mb-1">Book Appointment</h4>
+    <p class="text-muted mb-0 small">Search for doctors and book your next appointment.</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error()" class="alert alert-danger border-0 rounded-3 d-flex align-items-center gap-2 mb-3">
+    <lucide-icon name="alert-triangle" style="width: 20px; height: 20px;"></lucide-icon>
+    {{ error() }}
+  </div>
+
+  <!-- Step 1: Search Doctors -->
+  <div *ngIf="step() === 'search'" class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-3">Find a Doctor</h6>
+      <div class="d-flex gap-3 mb-4">
+        <div class="position-relative flex-grow-1">
+          <div class="position-absolute top-50 start-0 translate-middle-y ps-3 d-flex align-items-center" style="pointer-events: none;">
+            <lucide-icon name="search" style="width: 18px; height: 18px; color: #94a3b8;"></lucide-icon>
+          </div>
+          <input type="text" [(ngModel)]="specialty" class="form-control border-light bg-light ps-5 py-2 rounded-3" placeholder="Enter specialty (e.g., Cardiology)" (keyup.enter)="searchDoctors()">
+        </div>
+        <button class="btn btn-primary rounded-3 px-4 d-flex align-items-center gap-2" (click)="searchDoctors()" [disabled]="searchLoading()">
+          <span *ngIf="searchLoading()" class="spinner-border spinner-border-sm"></span>
+          Search
+        </button>
+      </div>
+
+      <div *ngIf="doctorsLoading()" class="text-center py-3">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+      </div>
+
+      <div *ngIf="allDoctors().length > 0" class="mb-4">
+        <div class="fw-semibold text-dark small mb-2">Available Doctors</div>
+        <div class="row g-3">
+          <div *ngFor="let doc of allDoctors()" class="col-md-6 col-xl-4">
+            <div class="border rounded-3 p-3 h-100 bg-white">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 42px; height: 42px; background-color: #0284c7;">
+                  <lucide-icon name="stethoscope" style="width: 20px; height: 20px;"></lucide-icon>
+                </div>
+                <div>
+                  <div class="fw-semibold text-dark">{{ doc.name }}</div>
+                  <div class="text-muted small">{{ doc.specialization }}</div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-outline-primary rounded-3 w-100" (click)="selectDoctor(doc)">
+                Book Appointment
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Results -->
+      <div *ngIf="doctors().length > 0" class="list-group list-group-flush">
+        <div class="fw-semibold text-dark small mb-2">Search Results</div>
+        <button *ngFor="let doc of doctors()" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 border-0 rounded-3 mb-2" (click)="selectDoctor(doc)">
+          <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px; background-color: #0284c7;">
+            <lucide-icon name="stethoscope" style="width: 20px; height: 20px;"></lucide-icon>
+          </div>
+          <div>
+            <div class="fw-semibold text-dark">{{ doc.name }}</div>
+            <div class="text-muted small">{{ doc.specialization }}</div>
+          </div>
+          <lucide-icon name="chevron-right" class="ms-auto text-muted" style="width: 18px; height: 18px;"></lucide-icon>
+        </button>
+      </div>
+
+      <div *ngIf="allDoctors().length === 0 && doctors().length === 0 && !searchLoading() && !doctorsLoading()" class="text-center py-5 text-muted">
+        <lucide-icon name="stethoscope" style="width: 48px; height: 48px; color: #cbd5e1;" class="mb-3"></lucide-icon>
+        <p class="mb-0">No doctors are available right now. You can still search by specialty.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Select Slot -->
+  <div *ngIf="step() === 'slots'" class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <button class="btn btn-sm btn-light rounded-pill" (click)="step.set('search')">
+          <lucide-icon name="chevron-left" style="width: 16px; height: 16px;"></lucide-icon>
+        </button>
+        <h6 class="fw-bold mb-0">Select a Time Slot — Dr. {{ selectedDoctor()?.name }}</h6>
+      </div>
+      <div class="d-flex gap-3 mb-4">
+        <input type="date" [(ngModel)]="selectedDate" class="form-control border-light bg-light py-2 rounded-3" style="max-width: 200px;">
+        <button class="btn btn-primary rounded-3 px-4" (click)="loadSlots()" [disabled]="slotsLoading() || !selectedDate">
+          <span *ngIf="slotsLoading()" class="spinner-border spinner-border-sm me-1"></span>
+          Find Slots
+        </button>
+      </div>
+
+      <div *ngIf="slots().length > 0" class="d-flex flex-wrap gap-2">
+        <button *ngFor="let slot of slots()" class="btn rounded-pill px-4 py-2 fw-medium"
+                [ngClass]="selectedSlot()?.scheduleid === slot.scheduleid ? 'btn-primary' : 'btn-outline-primary'"
+                (click)="selectSlot(slot)">
+          {{ slot.timeRange }}
+        </button>
+      </div>
+
+      <div *ngIf="slots().length === 0 && !slotsLoading() && selectedDate" class="text-center py-4 text-muted">
+        <p class="mb-0">No available slots for this date.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Confirm -->
+  <div *ngIf="step() === 'confirm'" class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-4">Confirm Your Appointment</h6>
+      <div class="bg-light rounded-3 p-4 mb-4">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Doctor</div>
+            <div class="fw-semibold">{{ selectedDoctor()?.name }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Specialty</div>
+            <div class="fw-semibold">{{ selectedDoctor()?.specialization }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Date</div>
+            <div class="fw-semibold">{{ selectedDate }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small mb-1">Time Slot</div>
+            <div class="fw-semibold">{{ selectedSlot()?.timeRange }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-3">
+        <button class="btn btn-light rounded-3 px-4" (click)="step.set('slots')">Back</button>
+        <button class="btn btn-primary rounded-3 px-4 d-flex align-items-center gap-2" (click)="confirmBooking()" [disabled]="bookingLoading()">
+          <span *ngIf="bookingLoading()" class="spinner-border spinner-border-sm"></span>
+          Confirm Booking
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: Done -->
+  <div *ngIf="step() === 'done'" class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-5 text-center">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 64px; height: 64px; background-color: #dcfce7;">
+        <lucide-icon name="check-circle-2" style="width: 32px; height: 32px; color: #15803d;"></lucide-icon>
+      </div>
+      <h5 class="fw-bold text-dark mb-2">{{ successMessage() }}</h5>
+      <p class="text-muted mb-4">You will be notified about any updates to your appointment.</p>
+      <button class="btn btn-primary rounded-3 px-4" (click)="reset()">Book Another Appointment</button>
+    </div>
+  </div>
+</div>

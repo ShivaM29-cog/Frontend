@@ -1,0 +1,19 @@
+.nav-link {
+  transition: all 0.2s ease-in-out;
+  color: #6c757d; /* Standard inactive gray */
+  
+  &:hover {
+    background-color: #e2e8f0; /* Darker, more noticeable hover effect */
+    color: #0f172a !important; /* Almost black text on hover for contrast */
+  }
+}
+
+/* The exact styling for the clicked/active tab */
+.active-nav-link {
+  background-color: #cbd5e1 !important; /* Distinctly darker active background */
+  color: #173650 !important; /* Deepened brand blue text */
+  font-weight: 600;
+  
+  /* Thick blue line on the left edge */
+  box-shadow: inset 4px 0 0 0 #2A5C82; 
+}

@@ -1,0 +1,105 @@
+<div class="container-fluid py-4 px-4 px-lg-5 mx-auto" style="max-width: 800px">
+  <div class="mb-4">
+    <h2 class="fw-bold text-dark mb-1">Account Settings</h2>
+    <p class="text-muted">Update your profile details.</p>
+  </div>
+
+  <div class="card border border-light shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-bottom p-4 rounded-top-4">
+      <h5 class="fw-bold text-dark mb-0">Personal Information</h5>
+    </div>
+
+    <div class="card-body p-4 p-md-5">
+      <div
+        *ngIf="showProfileSuccess()"
+        class="alert alert-success d-flex align-items-center gap-2 border-0 mb-4 rounded-3"
+        role="alert"
+        style="background-color: #ecfdf5; color: #065f46"
+      >
+        <lucide-icon name="check-circle-2" style="width: 20px; height: 20px"></lucide-icon>
+        <div><strong>Success!</strong> Your profile details have been updated.</div>
+      </div>
+
+      <div *ngIf="error()" class="alert alert-danger border-0 mb-4 rounded-3">
+        {{ error() }}
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <div class="mb-5">
+          <div
+            class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
+            style="width: 72px; height: 72px; font-size: 1.5rem; background-color: #2a5c82"
+          >
+            {{ getCurrentInitials() }}
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Full Name</label>
+            <input
+              type="text"
+              class="form-control py-2.5 bg-light border-0"
+              [class.is-invalid]="
+                profileForm.get('name')?.invalid && profileForm.get('name')?.touched
+              "
+              formControlName="name"
+            />
+            <div class="invalid-feedback">Name is required.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Email Address</label>
+            <input
+              type="email"
+              class="form-control py-2.5 bg-light border-0"
+              [class.is-invalid]="
+                profileForm.get('email')?.invalid && profileForm.get('email')?.touched
+              "
+              formControlName="email"
+            />
+            <div class="invalid-feedback">Please enter a valid email address.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold text-dark">Phone Number</label>
+            <input
+              type="tel"
+              class="form-control py-2.5 bg-light border-0"
+              [class.is-invalid]="
+                profileForm.get('phone')?.invalid && profileForm.get('phone')?.touched
+              "
+              placeholder="e.g. 5550192834"
+              formControlName="phone"
+            />
+            <div class="invalid-feedback">Phone must be exactly 10 numbers.</div>
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label fw-semibold text-dark">Address</label>
+            <input
+              type="text"
+              class="form-control py-2.5 bg-light border-0"
+              [class.is-invalid]="
+                profileForm.get('address')?.invalid && profileForm.get('address')?.touched
+              "
+              formControlName="address"
+            />
+            <div class="invalid-feedback">Address is required.</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4 pt-3">
+          <button
+            type="submit"
+            class="btn text-white px-4 py-2.5 fw-medium rounded-3 shadow-sm transition-all"
+            [disabled]="profileForm.invalid || loading()"
+            style="background-color: #2a5c82"
+          >
+            {{ loading() ? 'Saving...' : 'Save Profile' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
