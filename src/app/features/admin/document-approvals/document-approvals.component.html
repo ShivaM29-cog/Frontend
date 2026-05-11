@@ -1,4 +1,4 @@
-<div class="pb-4">
+<!-- <div class="pb-4">
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="fw-bold text-dark mb-1">Document Approvals</h4>
@@ -97,4 +97,390 @@
       <p class="text-muted mb-0 mt-3">No uploaded documents found.</p>
     </div>
   </div>
+</div> -->
+
+<div class="pb-4">
+
+
+
+  <!-- Header -->
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+
+    <div>
+
+      <h4 class="fw-bold text-dark mb-1">Document Approvals</h4>
+
+      <p class="text-muted mb-0 small">Review patient ID proof and health card uploads.</p>
+
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+
+      <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2 fw-semibold">
+
+        {{ pendingCount() }} Pending
+
+      </span>
+
+      <button
+
+        class="btn btn-light rounded-3 d-flex align-items-center gap-2"
+
+        (click)="loadDocuments()"
+
+      >
+
+        <lucide-icon name="refresh-cw" style="width: 16px; height: 16px"></lucide-icon>
+
+        Refresh
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Loading -->
+
+  <div *ngIf="loading()" class="text-center py-5">
+
+    <div class="spinner-border text-primary" role="status">
+
+      <span class="visually-hidden">Loading...</span>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Error -->
+
+  <div
+
+    *ngIf="error()"
+
+    class="alert alert-danger border-0 rounded-3 d-flex align-items-center gap-2 mb-3"
+
+  >
+
+    <lucide-icon name="alert-triangle" style="width: 20px; height: 20px"></lucide-icon>
+
+    {{ error() }}
+
+  </div>
+
+
+
+  <!-- Table -->
+
+  <div *ngIf="!loading()" class="card border-0 shadow-sm rounded-3">
+
+    <div class="table-responsive">
+
+      <table class="table table-hover mb-0 align-middle">
+
+        <thead>
+
+          <tr class="bg-light">
+
+            <th class="border-0 fw-semibold text-muted small text-uppercase py-3 ps-4">Document</th>
+
+            <th class="border-0 fw-semibold text-muted small text-uppercase py-3">Patient ID</th>
+
+            <th class="border-0 fw-semibold text-muted small text-uppercase py-3">Uploaded</th>
+
+            <th class="border-0 fw-semibold text-muted small text-uppercase py-3">Status</th>
+
+            <th class="border-0 fw-semibold text-muted small text-uppercase py-3 pe-4 text-end">Actions</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let doc of documents()">
+
+            <td class="ps-4 py-3">
+
+              <div class="fw-semibold text-dark">{{ doc.docType }}</div>
+
+              <button
+
+                class="btn btn-link btn-sm text-primary p-0 d-flex align-items-center gap-1"
+
+                (click)="openPreview(doc)"
+
+              >
+
+                <lucide-icon name="eye" style="width: 13px; height: 13px"></lucide-icon>
+
+                View Document
+
+              </button>
+
+            </td>
+
+            <td class="py-3 text-muted">#{{ doc.patientID }}</td>
+
+            <td class="py-3 text-muted">{{ doc.uploadedDate | date: 'medium' }}</td>
+
+            <td class="py-3">
+
+              <span
+
+                class="badge rounded-pill px-3 py-1 fw-medium"
+
+                [ngClass]="getStatusBadgeClass(doc.verificationStatus)"
+
+              >
+
+                {{ doc.verificationStatus }}
+
+              </span>
+
+            </td>
+
+            <td class="py-3 pe-4 text-end">
+
+              <div class="d-flex gap-2 justify-content-end">
+
+                <button
+
+                  class="btn btn-sm btn-outline-success rounded-pill px-3"
+
+                  (click)="updateStatus(doc.documentID, 'APPROVED')"
+
+                  [disabled]="actionLoading() === doc.documentID || doc.verificationStatus === 'APPROVED'"
+
+                >
+
+                  <span
+
+                    *ngIf="actionLoading() === doc.documentID"
+
+                    class="spinner-border spinner-border-sm me-1"
+
+                  ></span>
+
+                  Approve
+
+                </button>
+
+                <button
+
+                  class="btn btn-sm btn-outline-danger rounded-pill px-3"
+
+                  (click)="updateStatus(doc.documentID, 'REJECTED')"
+
+                  [disabled]="actionLoading() === doc.documentID || doc.verificationStatus === 'REJECTED'"
+
+                >
+
+                  Reject
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+
+    <div *ngIf="documents().length === 0" class="text-center py-5">
+
+      <lucide-icon name="folder-check" style="width: 48px; height: 48px; color: #cbd5e1"></lucide-icon>
+
+      <p class="text-muted mb-0 mt-3">No uploaded documents found.</p>
+
+    </div>
+
+  </div>
+
+
+
+</div>
+
+
+
+<!-- ===== PREVIEW MODAL ===== -->
+
+<div
+
+  *ngIf="previewDoc()"
+
+  class="modal-backdrop-custom d-flex align-items-center justify-content-center"
+
+  (click)="closePreview()"
+
+>
+
+  <div
+
+    class="preview-modal card border-0 shadow-lg rounded-4 p-0 overflow-hidden"
+
+    (click)="$event.stopPropagation()"
+
+  >
+
+    <!-- Modal Header -->
+
+    <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between px-4 py-3">
+
+      <div>
+
+        <h6 class="fw-bold mb-0 text-dark">{{ previewDoc()!.docType }}</h6>
+
+        <span class="text-muted small">Patient #{{ previewDoc()!.patientID }}</span>
+
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+
+        <span
+
+          class="badge rounded-pill px-3 py-2 fw-medium"
+
+          [ngClass]="getStatusBadgeClass(previewDoc()!.verificationStatus)"
+
+        >
+
+          {{ previewDoc()!.verificationStatus }}
+
+        </span>
+
+        <button class="btn btn-sm btn-light rounded-circle p-1" (click)="closePreview()">
+
+          <lucide-icon name="x" style="width: 18px; height: 18px"></lucide-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Modal Body -->
+
+    <div class="preview-body bg-light d-flex align-items-center justify-content-center p-3">
+
+      <img
+
+        *ngIf="isImage(previewDoc()!.fileURI)"
+
+        [src]="getSafeUrl(previewDoc()!.fileURI)"
+
+        class="img-fluid rounded-3 shadow-sm"
+
+        style="max-height: 420px; object-fit: contain;"
+
+        alt="Document Preview"
+
+      />
+
+      <iframe
+
+        *ngIf="isPDF(previewDoc()!.fileURI)"
+
+        [src]="getSafeResourceUrl(previewDoc()!.fileURI)"
+
+        class="w-100 rounded-3 border-0"
+
+        style="height: 420px;"
+
+        title="PDF Preview"
+
+      ></iframe>
+
+      <div
+
+        *ngIf="!isImage(previewDoc()!.fileURI) && !isPDF(previewDoc()!.fileURI)"
+
+        class="text-center text-muted py-5"
+
+      >
+
+        <lucide-icon name="file-question" style="width: 48px; height: 48px; color: #cbd5e1"></lucide-icon>
+
+        <p class="mt-3 mb-0">Cannot preview this file type.</p>
+
+        <a
+
+          [href]="getSafeUrl(previewDoc()!.fileURI)"
+
+          target="_blank"
+
+          class="btn btn-sm btn-outline-primary mt-3 rounded-pill"
+
+        >
+
+          Open in new tab
+
+        </a>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Modal Footer -->
+
+    <div class="card-footer bg-white border-top d-flex justify-content-end gap-2 px-4 py-3">
+
+      <button class="btn btn-light rounded-pill px-4" (click)="closePreview()">Close</button>
+
+      <button
+
+        class="btn btn-outline-danger rounded-pill px-4"
+
+        (click)="updateStatus(previewDoc()!.documentID, 'REJECTED')"
+
+        [disabled]="actionLoading() === previewDoc()!.documentID || previewDoc()!.verificationStatus === 'REJECTED'"
+
+      >
+
+        Reject
+
+      </button>
+
+      <button
+
+        class="btn btn-success rounded-pill px-4"
+
+        (click)="updateStatus(previewDoc()!.documentID, 'APPROVED')"
+
+        [disabled]="actionLoading() === previewDoc()!.documentID || previewDoc()!.verificationStatus === 'APPROVED'"
+
+      >
+
+        <span
+
+          *ngIf="actionLoading() === previewDoc()!.documentID"
+
+          class="spinner-border spinner-border-sm me-1"
+
+        ></span>
+
+        Approve
+
+      </button>
+
+    </div>
+
+  </div>
+
 </div>
