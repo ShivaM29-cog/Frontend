@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   // 1. Default Redirect
@@ -25,122 +26,132 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', redirectTo: 'admin', pathMatch: 'full' },
 
+      // --- HOSPITAL ADMINISTRATOR ROUTES ---
       {
         path: 'admin',
         loadComponent: () =>
           import('./features/admin/reports/reports.component').then((m) => m.ReportsComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['HOSPITAL_ADMINISTRATOR'] }
       },
-
-      // Admin — User Directory
       {
         path: 'admin/directory',
         loadComponent: () =>
           import('./features/admin/user-directory/user-directory.component').then(
             (m) => m.UserDirectoryComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['HOSPITAL_ADMINISTRATOR'] }
       },
-
-      // Admin — Hospital Management
       {
         path: 'admin/hospitals',
         loadComponent: () =>
           import('./features/admin/hospital-management/hospital-management.component').then(
             (m) => m.HospitalManagementComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['HOSPITAL_ADMINISTRATOR'] }
       },
-
-      // Admin — Resource Management
       {
         path: 'admin/resources',
         loadComponent: () =>
           import('./features/admin/resource-management/resource-management.component').then(
             (m) => m.ResourceManagementComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['HOSPITAL_ADMINISTRATOR'] }
       },
-
-      // Admin — Reports & Analytics
       {
         path: 'admin/documents',
         loadComponent: () =>
           import('./features/admin/document-approvals/document-approvals.component').then(
             (m) => m.DocumentApprovalsComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['HOSPITAL_ADMINISTRATOR'] }
       },
-
       {
         path: 'admin/reports',
         redirectTo: 'admin',
         pathMatch: 'full',
       },
 
-      // Patient — Profile
+      // --- PATIENT ROUTES ---
       {
         path: 'patient/profile',
         loadComponent: () =>
           import('./features/patient-portal/profile/profile.component').then(
             (m) => m.ProfileComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['PATIENT'] }
       },
-
-      // Patient — Book Appointment
       {
         path: 'patient/book',
         loadComponent: () =>
           import('./features/patient-portal/book-appointment/book-appointment.component').then(
             (m) => m.BookAppointmentComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['PATIENT'] }
       },
-
-      // Patient — Document Vault
       {
         path: 'patient/vault',
         loadComponent: () =>
           import('./features/patient-portal/document-vault/document-vault.component').then(
             (m) => m.DocumentVaultComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['PATIENT'] }
       },
 
-      // Doctor — Schedule
+      // --- DOCTOR & CLINICAL ROUTES ---
       {
         path: 'clinical/schedule',
         loadComponent: () =>
           import('./features/clinical/schedule/schedule.component').then(
             (m) => m.ScheduleComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['DOCTOR'] }
       },
-
-      // Doctor — Patient Queue (Appointments)
       {
         path: 'clinical/queue',
         loadComponent: () =>
           import('./features/clinical/patient-queue/patient-queue.component').then(
             (m) => m.PatientQueueComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['DOCTOR', 'HOSPITAL_ADMINISTRATOR'] }
       },
-
-      // Doctor — Clinical Entry (Treatment)
       {
         path: 'clinical/entry',
         loadComponent: () =>
           import('./features/clinical/clinical-entry/clinical-entry.component').then(
             (m) => m.ClinicalEntryComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['DOCTOR'] }
       },
 
-      // Program Manager — Dashboard
+      // --- PROGRAM MANAGER ROUTES ---
       {
         path: 'program/dashboard',
         loadComponent: () =>
           import('./features/admin/reports/reports.component').then((m) => m.ReportsComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['PROGRAM_MANAGER'] }
       },
 
-      // Compliance
+      // --- COMPLIANCE & AUDITOR ROUTES ---
       {
         path: 'compliance/log',
         loadComponent: () =>
           import('./features/compliance/compliance-log/compliance-log.component').then(
             (m) => m.ComplianceLogComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['COMPLIANCE_OFFICER'] }
       },
       {
         path: 'compliance/manage',
@@ -148,6 +159,8 @@ export const routes: Routes = [
           import('./features/compliance/compliance-management/compliance-management.component').then(
             (m) => m.ComplianceManagementComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['COMPLIANCE_OFFICER'] }
       },
       {
         path: 'compliance/audit-logs',
@@ -155,15 +168,17 @@ export const routes: Routes = [
           import('./features/compliance/audit-logs/audit-logs.component').then(
             (m) => m.AuditLogsComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['COMPLIANCE_OFFICER', 'GOVERNMENT_AUDITOR'] }
       },
-
-      // Government auditor
       {
         path: 'audit/create',
         loadComponent: () =>
           import('./features/audit/audit-creation/audit-creation.component').then(
             (m) => m.AuditCreationComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['GOVERNMENT_AUDITOR'] }
       },
       {
         path: 'audit/manage',
@@ -171,20 +186,26 @@ export const routes: Routes = [
           import('./features/audit/audit-management/audit-management.component').then(
             (m) => m.AuditManagementComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['GOVERNMENT_AUDITOR'] }
       },
 
-      // General
+      // --- GENERAL/SHARED ROUTES ---
       {
         path: 'notifications',
         loadComponent: () =>
           import('./features/notifications/notifications.component').then(
             (m) => m.NotificationsComponent,
           ),
+        canActivate: [roleGuard],
+        data: { roles: ['PATIENT', 'DOCTOR', 'HOSPITAL_ADMINISTRATOR', 'COMPLIANCE_OFFICER', 'GOVERNMENT_AUDITOR', 'PROGRAM_MANAGER'] }
       },
       {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['PATIENT', 'DOCTOR', 'HOSPITAL_ADMINISTRATOR', 'COMPLIANCE_OFFICER', 'GOVERNMENT_AUDITOR', 'PROGRAM_MANAGER'] }
       },
     ],
   },

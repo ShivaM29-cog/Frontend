@@ -2,9 +2,10 @@
   
   <div class="d-flex align-items-center gap-4">
     
-    <!-- DEMO ROLE SWITCHER -->
+    <!--
+    DEMO ROLE SWITCHER
     <div class="position-relative">
-      <!-- Pure Bootstrap 5 button classes -->
+      Pure Bootstrap 5 button classes
       <button class="btn bg-white border rounded-3 d-flex align-items-center gap-3 shadow-sm" 
               type="button" (click)="toggleDropdown()" 
               style="padding: 0.6rem 1.25rem; transition: background-color 0.2s;"
@@ -15,7 +16,7 @@
         
         <span class="fw-bold text-secondary" style="font-size: 0.75rem; letter-spacing: 2.5px;">DEMO</span>
         
-        <!-- Updated to use the computed signal -->
+        Updated to use the computed signal
         <span class="badge rounded-pill fw-semibold" 
               [style.backgroundColor]="currentRoleDisplay().bg" 
               [style.color]="currentRoleDisplay().text" 
@@ -26,18 +27,18 @@
         <lucide-icon name="chevron-down" class="text-secondary" style="width: 16px; height: 16px;"></lucide-icon>
       </button>
       
-      <!-- Wide Dropdown Menu -->
+      Wide Dropdown Menu
       <ul class="dropdown-menu shadow border border-light mt-2 position-absolute end-0 p-2" 
           [class.show]="isDropdownOpen" 
           style="min-width: 260px; border-radius: 0.75rem;">
         
-        <!-- Dropdown Header -->
+        Dropdown Header
         <div class="px-3 py-2 mb-2 border-bottom">
           <div class="fw-bold text-secondary text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Switch Demo Role</div>
           <div class="text-muted small">Navigation adapts to the selected role</div>
         </div>
 
-        <!-- Role List -->
+        Role List
         <li *ngFor="let role of availableRoles">
           <a class="dropdown-item p-2 px-3 rounded-3 cursor-pointer d-flex flex-column" 
              style="transition: background-color 0.2s;"
@@ -52,6 +53,7 @@
         </li>
       </ul>
     </div>
+    -->
 
     <div class="vr bg-secondary opacity-25" style="width: 1px; height: 24px;"></div>
 
