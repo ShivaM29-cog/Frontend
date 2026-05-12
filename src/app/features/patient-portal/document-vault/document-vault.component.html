@@ -124,18 +124,10 @@
                 <lucide-icon name="file-check" style="width: 20px; height: 20px;"></lucide-icon>
               </div>
               
-              <!-- Info & Extraction Link -->
+              <!-- Info -->
               <div>
                 <div class="fw-semibold text-dark">{{ doc.docType }}</div>
-                <div class="text-muted small">
-                  <!-- The 'Extract' part: opens Base64 data in a new tab -->
-                  <a [href]="doc.fileURI" 
-                     target="_blank" 
-                     class="text-primary text-decoration-none fw-medium d-flex align-items-center gap-1">
-                    View Document
-                    <lucide-icon name="external-link" style="width: 12px; height: 12px;"></lucide-icon>
-                  </a>
-                </div>
+                <div class="text-muted small">Document uploaded</div>
               </div>
             </div>
 
